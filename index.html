@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trucker Cap Tune - Offline</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#39FF14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TC Tune" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root{--bg:#020617;--card:#0f172acc;--line:#1e293b;--text:#f8fafc;--muted:#94a3b8;--green:#39ff14;--red:#fb7185;--yellow:#facc15}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#14340c 0,#020617 36%,#020617 100%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh;padding:14px;user-select:none}main{max-width:920px;margin:0 auto 34px}.hero,.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 16px 50px #0008}.hero{display:flex;gap:18px;align-items:center;padding:18px;margin-bottom:16px;overflow:hidden}.logo{width:94px;height:94px;border-radius:18px;object-fit:cover;border:1px solid var(--line);background:#020617;box-shadow:0 0 20px #39ff1440}.hero h1{font-size:28px;line-height:1;margin:0;text-transform:uppercase}.green{color:var(--green)}.badge{display:inline-block;margin-top:7px;padding:5px 9px;border-radius:999px;border:1px solid #39ff1440;color:var(--green);font-size:11px;font-weight:900;background:#39ff1410}.sub{color:var(--muted);font-size:12px;margin-top:9px;line-height:1.35}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card{padding:16px;margin-bottom:16px}.title{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}.drop{position:relative;border:2px dashed #334155;border-radius:18px;background:#02061799;padding:24px;text-align:center;min-height:98px;display:flex;align-items:center;justify-content:center}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop strong{display:block;color:var(--green);word-break:break-all}.drop span{display:block;color:var(--muted);font-size:12px;margin-top:6px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.btn{border:none;border-radius:15px;padding:13px 16px;font-weight:900;text-transform:uppercase;cursor:pointer;background:#1e293b;color:#fff;transition:.12s transform,.12s opacity}.btn:active{transform:scale(.98)}.btn.primary{background:var(--green);color:#020617}.btn.red{background:#3b1118;color:#fecdd3;border:1px solid #fb718555}.btn:disabled{opacity:.45;cursor:not-allowed}.bigplay{font-size:18px;width:100%;padding:17px;margin-top:12px}.slider{width:100%;accent-color:var(--green)}.pitch{font-size:44px;font-weight:1000;color:var(--green);text-align:center;margin:8px 0}.small{font-size:11px;color:var(--muted)}.time{font-variant-numeric:tabular-nums;color:#cbd5e1;font-size:12px}.pill{background:#020617;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.history{display:grid;gap:8px}.hist{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:#02061780;font-size:12px}.notice{position:fixed;left:14px;right:14px;bottom:14px;z-index:10;padding:13px 15px;border-radius:16px;border:1px solid #39ff1455;background:#052e16;color:#dcfce7;font-weight:800;box-shadow:0 12px 35px #0009}.notice.err{border-color:#fb718555;background:#3b1118;color:#fecdd3}canvas{width:100%;height:70px;border-radius:14px;background:#020617;border:1px solid var(--line)}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start}.hero h1{font-size:23px}.logo{width:74px;height:74px}.pitch{font-size:38px}}
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.all.min.js"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <img class="logo" src="logo.png" alt="Trucker Cap Tune" />
+    <div>
+      <h1>Trucker Cap <span class="green">Tune</span></h1>
+      <div class="badge">VERSÃO LIMPA</div>
+      <div class="sub">Só upload de áudio, ajuste de tom e exportação WAV/MP3. Interface sem demo e sem synth.</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h2 class="title">1. Carregar áudio</h2>
+        <div class="drop" id="drop">
+          <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" />
+          <div><strong id="fileLabel">Clique para escolher seu áudio</strong><span>MP3, WAV, M4A, AAC ou OGG conforme suporte do navegador</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn red" id="clear">Limpar áudio</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="title">2. Player</h2>
+        <canvas id="scope" width="700" height="90"></canvas>
+        <button class="btn primary bigplay" id="play">▶ Tocar</button>
+        <div class="row" style="margin-top:13px"><span class="time" id="cur">00:00</span><span class="time" id="dur">00:00</span></div>
+        <input class="slider" id="seek" type="range" min="0" max="1000" value="0" />
+        <label class="small"><input type="checkbox" id="loop" checked /> Loop ativado</label>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2 class="title">3. Tom</h2>
+        <div class="pitch" id="pitchView">0.0</div>
+        <div class="small" style="text-align:center;margin-bottom:12px">semitons</div>
+        <input class="slider" id="pitch" type="range" min="-6" max="2" step="0.5" value="0" />
+        <div class="row" style="margin-top:12px">
+          <button class="btn" data-p="-3">-3</button><button class="btn" data-p="-2">-2</button><button class="btn" data-p="-1">-1</button><button class="btn" data-p="0">0</button><button class="btn" data-p="1">+1</button><button class="btn" data-p="2">+2</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="title">Volume</h2>
+        <div class="row"><span class="small">Saída</span><span class="time" id="volView">80%</span></div>
+        <input class="slider" id="vol" type="range" min="0" max="150" value="80" />
+      </div>
+
+      <div class="card">
+        <h2 class="title">Exportar</h2>
+        <div class="row">
+          <button class="btn primary" id="exportWav" style="flex:1">Exportar WAV</button>
+          <button class="btn primary" id="exportMp3" style="flex:1">Exportar MP3</button>
+        </div>
+        <p class="small">WAV é 100% local. MP3 usa encoder LameJS carregado no navegador; se o encoder não carregar, o app avisa sem travar.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="title">Histórico</h2>
+        <div class="history" id="history"><div class="small">Nenhuma conversão ainda.</div></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div id="notice" class="notice" style="display:none"></div>
+<script>
+(() => {
+  'use strict';
+  const $ = (id)=>document.getElementById(id);
+  const state = {ctx:null, source:null, pitchNode:null, gain:null, analyser:null, buffer:null, fileName:'', playing:false, startClock:0, offset:0, raf:0, worklet:false, pitch:0, loop:true};
+  const workletCode = `
+class PitchShifterProcessor extends AudioWorkletProcessor {
+ static get parameterDescriptors(){return [{name:'pitchRatio',defaultValue:1.0}]}
+ constructor(){super();this.size=131072;this.bufferL=new Float32Array(this.size);this.bufferR=new Float32Array(this.size);this.writePtr=0;this.phase=0;this.windowSize=3072;this.hannTable=new Float32Array(this.windowSize);for(let i=0;i<this.windowSize;i++)this.hannTable[i]=Math.sin((i/this.windowSize)*Math.PI)}
+ process(inputs,outputs,parameters){const input=inputs[0],output=outputs[0];if(!input||!input.length)return true;const inputL=input[0],inputR=input[1]||input[0],outputL=output[0],outputR=output[1]||output[0],ratio=parameters.pitchRatio[0]||1,len=inputL.length;if(Math.abs(ratio-1)<.005){outputL.set(inputL);outputR.set(inputR);return true}const speed=1-ratio;for(let i=0;i<len;i++){this.bufferL[this.writePtr]=inputL[i];this.bufferR[this.writePtr]=inputR[i];let outL=0,outR=0;for(let k=0;k<4;k++){let delay=(this.phase+k*(this.windowSize/4))%this.windowSize;if(delay<0)delay+=this.windowSize;let readPtr=(this.writePtr-delay)%this.size;if(readPtr<0)readPtr+=this.size;const idx=Math.floor(delay)%this.windowSize,w=this.hannTable[idx]*this.hannTable[idx],ia=Math.floor(readPtr),ib=ia===this.size-1?0:ia+1,frac=readPtr-ia;outL+=(this.bufferL[ia]*(1-frac)+this.bufferL[ib]*frac)*w;outR+=(this.bufferR[ia]*(1-frac)+this.bufferR[ib]*frac)*w}outputL[i]=outL*.72;outputR[i]=outR*.72;this.writePtr=(this.writePtr+1)%this.size;this.phase=(this.phase+speed)%this.windowSize;if(this.phase<0)this.phase+=this.windowSize}return true}}
+registerProcessor('pitch-shifter-processor',PitchShifterProcessor);`;
+  function note(msg,err=false){const n=$('notice');n.textContent=msg;n.className='notice'+(err?' err':'');n.style.display='block';clearTimeout(n.t);n.t=setTimeout(()=>n.style.display='none',3000)}
+  function fmt(s){s=Math.max(0,s||0);const m=Math.floor(s/60),r=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')}
+  function ratio(){return Math.pow(2,state.pitch/12)}
+  async function ctx(){if(!state.ctx){state.ctx=new (window.AudioContext||window.webkitAudioContext)();try{const blob=new Blob([workletCode],{type:'application/javascript'});const url=URL.createObjectURL(blob);await state.ctx.audioWorklet.addModule(url);state.worklet=true;URL.revokeObjectURL(url)}catch(e){state.worklet=false}}if(state.ctx.state==='suspended')await state.ctx.resume();return state.ctx}
+  function createFallback(context,r){const node=context.createScriptProcessor(2048,2,2);node.pitchRatio=r;const size=131072, L=new Float32Array(size), R=new Float32Array(size), winSize=3072, hann=new Float32Array(winSize);let wp=0,phase=0;for(let i=0;i<winSize;i++)hann[i]=Math.sin((i/winSize)*Math.PI);node.onaudioprocess=e=>{const il=e.inputBuffer.getChannelData(0),ir=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):il,ol=e.outputBuffer.getChannelData(0),or=e.outputBuffer.getChannelData(1),rr=node.pitchRatio;if(Math.abs(rr-1)<.005){ol.set(il);or.set(ir);return}const speed=1-rr;for(let i=0;i<il.length;i++){L[wp]=il[i];R[wp]=ir[i];let a=0,b=0;for(let k=0;k<4;k++){let d=(phase+k*(winSize/4))%winSize;if(d<0)d+=winSize;let rp=(wp-d)%size;if(rp<0)rp+=size;const idx=Math.floor(d)%winSize,w=hann[idx]*hann[idx],ia=Math.floor(rp),ib=ia===size-1?0:ia+1,f=rp-ia;a+=(L[ia]*(1-f)+L[ib]*f)*w;b+=(R[ia]*(1-f)+R[ib]*f)*w}ol[i]=a*.72;or[i]=b*.72;wp=(wp+1)%size;phase=(phase+speed)%winSize;if(phase<0)phase+=winSize}};return node}
+  async function loadArrayBuffer(ab,name){try{stop();const c=await ctx();const buf=await c.decodeAudioData(ab.slice(0));state.buffer=buf;state.offset=0;state.fileName=name||'Áudio carregado';$('fileLabel').textContent=state.fileName;$('dur').textContent=fmt(buf.duration);$('seek').value=0;drawIdle();note('Áudio carregado!')}catch(e){console.error(e);note('Formato não suportado ou arquivo corrompido.',true)}}
+  function updatePitch(v){state.pitch=parseFloat(v);$('pitch').value=state.pitch;$('pitchView').textContent=(state.pitch>0?'+':'')+state.pitch.toFixed(1);if(state.pitchNode){if(state.pitchNode.parameters){const p=state.pitchNode.parameters.get('pitchRatio');if(p)p.setValueAtTime(ratio(),state.ctx.currentTime)}else state.pitchNode.pitchRatio=ratio()}updateGain()}
+  function updateGain(){if(state.gain){const vol=parseInt($('vol').value,10)/100;const comp=state.pitch<0?1+Math.abs(state.pitch)*0.04:1;state.gain.gain.value=Math.min(vol*comp,1.8)}$('volView').textContent=$('vol').value+'%'}
+  async function play(){if(!state.buffer){note('Carregue um áudio primeiro.',true);return}const c=await ctx();stop(false);state.source=c.createBufferSource();state.source.buffer=state.buffer;state.source.loop=$('loop').checked;state.loop=state.source.loop;state.pitchNode=state.worklet?new AudioWorkletNode(c,'pitch-shifter-processor'):createFallback(c,ratio());if(state.pitchNode.parameters){const p=state.pitchNode.parameters.get('pitchRatio');if(p)p.setValueAtTime(ratio(),c.currentTime)}state.analyser=c.createAnalyser();state.analyser.fftSize=128;state.gain=c.createGain();state.source.connect(state.pitchNode);state.pitchNode.connect(state.analyser);state.analyser.connect(state.gain);state.gain.connect(c.destination);updateGain();let off=state.offset>=state.buffer.duration?0:state.offset;state.source.start(0,off);state.startClock=c.currentTime-off;state.playing=true;$('play').textContent='⏸ Pausar';state.source.onended=()=>{if(!state.loop){stop(false);state.offset=0;uiTime()}};tick();note('Tocando')}
+  function stop(resetBtn=true){if(state.source){try{state.source.onended=null;state.source.stop()}catch(e){}try{state.source.disconnect()}catch(e){}state.source=null}if(state.pitchNode){try{state.pitchNode.disconnect()}catch(e){}state.pitchNode=null}if(state.analyser){try{state.analyser.disconnect()}catch(e){}state.analyser=null}if(state.gain){try{state.gain.disconnect()}catch(e){}state.gain=null}state.playing=false;cancelAnimationFrame(state.raf);if(resetBtn)$('play').textContent='▶ Tocar'}
+  function pause(){if(state.playing&&state.ctx){state.offset=state.ctx.currentTime-state.startClock;if(state.buffer&&state.offset>state.buffer.duration)state.offset=state.offset%state.buffer.duration}stop();uiTime();note('Pausado')}
+  function tick(){uiTime();draw();state.raf=requestAnimationFrame(tick)}
+  function uiTime(){let t=state.offset;if(state.playing&&state.ctx){t=state.ctx.currentTime-state.startClock;if(state.buffer&&state.loop)t=t%state.buffer.duration}if(state.buffer){$('cur').textContent=fmt(t);$('dur').textContent=fmt(state.buffer.duration);$('seek').value=Math.round((t/state.buffer.duration)*1000)||0}else{$('cur').textContent='00:00';$('dur').textContent='00:00';$('seek').value=0}}
+  function draw(){const cv=$('scope'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#020617';g.fillRect(0,0,cv.width,cv.height);if(!state.analyser){drawIdle();return}const data=new Uint8Array(state.analyser.frequencyBinCount);state.analyser.getByteFrequencyData(data);const w=cv.width/data.length;g.fillStyle='#39FF14';for(let i=0;i<data.length;i++){const h=(data[i]/255)*cv.height;g.fillRect(i*w,cv.height-h,w*.7,h)}}
+  function drawIdle(){const cv=$('scope'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#020617';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#1e293b';for(let i=0;i<48;i++){const h=10+Math.sin(i*.9)*8+Math.random()*3;g.fillRect(i*(cv.width/48),cv.height/2-h/2,8,h)}}
+  function saveHist(name,p){const item={name:name||'arquivo',pitch:(p>0?'+':'')+p.toFixed(1)+' st',time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};const arr=JSON.parse(localStorage.getItem('tc_tune_hist')||'[]');arr.unshift(item);localStorage.setItem('tc_tune_hist',JSON.stringify(arr.slice(0,3)));renderHist()}
+  function renderHist(){const el=$('history'),arr=JSON.parse(localStorage.getItem('tc_tune_hist')||'[]');el.innerHTML=arr.length?arr.map(x=>`<div class="hist"><b>${x.name}</b><br><span class="small">${x.pitch} • ${x.time}</span></div>`).join(''):'<div class="small">Nenhuma conversão ainda.</div>'}
+  function encodeWav(buffer){const channels=2, rate=buffer.sampleRate, len=buffer.length, bytes=44+len*channels*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);let p=0;function s(x){for(let i=0;i<x.length;i++)v.setUint8(p++,x.charCodeAt(i))}function u32(x){v.setUint32(p,x,true);p+=4}function u16(x){v.setUint16(p,x,true);p+=2}s('RIFF');u32(bytes-8);s('WAVE');s('fmt ');u32(16);u16(1);u16(channels);u32(rate);u32(rate*channels*2);u16(channels*2);u16(16);s('data');u32(len*channels*2);const L=buffer.getChannelData(0),R=buffer.numberOfChannels>1?buffer.getChannelData(1):L;for(let i=0;i<len;i++){let a=Math.max(-1,Math.min(1,L[i])),b=Math.max(-1,Math.min(1,R[i]));v.setInt16(p,a<0?a*0x8000:a*0x7fff,true);p+=2;v.setInt16(p,b<0?b*0x8000:b*0x7fff,true);p+=2}return new Blob([ab],{type:'audio/wav'})}
+  function audioBufferToMp3(buffer){
+    if(!window.lamejs || !window.lamejs.Mp3Encoder){throw new Error('Encoder MP3 não carregou')}
+    const sampleRate=buffer.sampleRate;
+    const left=buffer.getChannelData(0);
+    const right=buffer.numberOfChannels>1?buffer.getChannelData(1):left;
+    const length=left.length;
+    const enc=new lamejs.Mp3Encoder(2,sampleRate,192);
+    const chunks=[];
+    const block=1152;
+    const li=new Int16Array(block), ri=new Int16Array(block);
+    for(let i=0;i<length;i+=block){
+      const n=Math.min(block,length-i);
+      for(let j=0;j<n;j++){
+        let a=Math.max(-1,Math.min(1,left[i+j]));
+        let b=Math.max(-1,Math.min(1,right[i+j]));
+        li[j]=a<0?a*0x8000:a*0x7fff;
+        ri[j]=b<0?b*0x8000:b*0x7fff;
+      }
+      const mp3=enc.encodeBuffer(li.subarray(0,n),ri.subarray(0,n));
+      if(mp3.length)chunks.push(mp3);
+    }
+    const end=enc.flush();
+    if(end.length)chunks.push(end);
+    return new Blob(chunks,{type:'audio/mpeg'});
+  }
+  async function renderBuffer(){
+    if(!state.buffer){note('Carregue um áudio primeiro.',true);return null}
+    const input=state.buffer, c=new OfflineAudioContext(2,input.length,input.sampleRate);
+    const src=c.createBufferSource();
+    src.buffer=input;
+    const pitcher=createFallback(c,ratio());
+    const gain=c.createGain();
+    const comp=state.pitch<0?1+Math.abs(state.pitch)*0.04:1;
+    gain.gain.value=Math.min((parseInt($('vol').value,10)/100)*comp,1.8);
+    src.connect(pitcher); pitcher.connect(gain); gain.connect(c.destination);
+    src.start(0);
+    return await c.startRendering();
+  }
+  function downloadBlob(blob,ext){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    const base=(state.fileName||'trucker-cap-tune').replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_');
+    a.download=base+'_pitch_'+(state.pitch>0?'mais':'')+state.pitch.toFixed(1).replace('.','_')+'.'+ext;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    saveHist(state.fileName,state.pitch);
+  }
+  async function exportWav(){
+    try{note('Renderizando WAV...');const rendered=await renderBuffer();if(!rendered)return;downloadBlob(encodeWav(rendered),'wav');note('WAV exportado!')}
+    catch(e){console.error(e);note('Erro ao exportar WAV.',true)}
+  }
+  async function exportMp3(){
+    try{note('Renderizando MP3...');const rendered=await renderBuffer();if(!rendered)return;const blob=audioBufferToMp3(rendered);downloadBlob(blob,'mp3');note('MP3 exportado!')}
+    catch(e){console.error(e);note('MP3 não exportou: encoder não carregado ou navegador bloqueou.',true)}
+  }
+  $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>loadArrayBuffer(ev.target.result,f.name);rd.readAsArrayBuffer(f)});
+  $('play').addEventListener('click',()=>state.playing?pause():play());$('pitch').addEventListener('input',e=>updatePitch(e.target.value));document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>updatePitch(b.dataset.p)));$('vol').addEventListener('input',updateGain);$('loop').addEventListener('change',e=>{state.loop=e.target.checked;if(state.source)state.source.loop=state.loop});$('seek').addEventListener('input',e=>{if(!state.buffer)return;const was=state.playing;if(was)pause();state.offset=(parseInt(e.target.value,10)/1000)*state.buffer.duration;uiTime();if(was)play()});$('clear').addEventListener('click',()=>{stop();state.buffer=null;state.offset=0;state.fileName='';$('fileLabel').textContent='Clique para escolher seu áudio';uiTime();drawIdle();note('Limpo')});$('exportWav').addEventListener('click',exportWav);$('exportMp3').addEventListener('click',exportMp3);updatePitch(0);updateGain();renderHist();drawIdle();if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+})();
+</script>
+</body>
+</html>
